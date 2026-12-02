@@ -1,0 +1,96 @@
+# Detta
+
+Push-to-talk dictation for macOS. Hold **⌃Space** (or Fn, or any shortcut you set), speak,
+let go: the text lands at your cursor in whatever app you are in, already cleaned up in the
+style that app calls for. Italian, English and mixed sentences work without switching anything.
+
+Istruzioni in italiano: [LEGGIMI.md](LEGGIMI.md).
+
+## Install
+
+1. Download `Detta.zip` from the [latest release](https://github.com/francescovaglia/detta/releases/latest),
+   unzip it and drag **Detta.app** into Applications. It is signed and notarized by Apple, so it
+   opens without warnings.
+2. Open it. A microphone icon appears in the menu bar; Detta has no window of its own.
+3. Grant the two permissions macOS asks for, both required:
+   - **Microphone**, to hear you;
+   - **Accessibility** (System Settings › Privacy & Security › Accessibility, turn on Detta),
+     for the shortcut and to type into other apps.
+
+   Their state is shown in Detta › Settings › General.
+4. Add your keys in Settings › General (they stay in the macOS keychain):
+   - **Groq**, required and free: create one at [console.groq.com/keys](https://console.groq.com/keys)
+     (starts with `gsk_`). The free tier is plenty for everyday use.
+   - **ElevenLabs**, optional and recommended: faster and more accurate, because it transcribes
+     while you speak. Free account at [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys),
+     then a key limited to **Speech to Text** (starts with `sk_`), and pick **ElevenLabs Scribe,
+     live** under Settings › General › Transcribe. If ElevenLabs fails, Detta falls back to Groq
+     on its own.
+
+Requires macOS 26 or later.
+
+## Shortcuts
+
+Every shortcut in Settings › General › Shortcuts works the same way, and you can record more
+(⌃Space and Fn together, a function key, anything with ⌃, ⌥ or ⌘):
+
+| Do | To |
+| --- | --- |
+| Hold | dictate while held |
+| Tap | keep recording until the next press |
+| Add ⌥ | Scribe: say an instruction ("reply that I'll be there at eight") and the answer is typed |
+| Add ⌘ | verbatim: the words as spoken, no cleanup |
+| esc | throw the recording away |
+
+macOS puts ⌃Space on "Select the previous input source" and can put Fn on emoji or dictation.
+If a shortcut does nothing, turn those off in System Settings › Keyboard.
+
+The last five dictations are in the menu bar icon under **Recent**, one click to copy.
+
+## Privacy and cost
+
+Audio goes to Groq or ElevenLabs with your own keys, and the text you dictate, with a little of
+the text around your cursor, goes to Groq for the cleanup pass. Nothing goes anywhere else.
+Settings › General › Transcribe can keep transcription on the Mac instead (Apple's speech
+analyzer, or Parakeet through [FluidAudio](https://github.com/FluidInference/FluidAudio)),
+at some cost in accuracy. On the free tiers, everyday dictation costs nothing.
+
+## How it works
+
+1. **Key down** captures the frontmost app through the Accessibility API: bundle identifier,
+   selected text or the focused field's contents, and the page URL when the app is a browser.
+   Recording starts in the same breath, so the lookup costs nothing in wall-clock time.
+2. **Key up** stops the 16 kHz mono capture and uploads the WAV to Groq's Whisper endpoint.
+3. The raw transcript goes to the chat endpoint with the system prompt mapped to that bundle id
+   (or URL fragment), plus the surrounding text for tone and continuity.
+4. The result is inserted through `AXUIElementSetAttributeValue` on `kAXSelectedTextAttribute`,
+   which writes at the caret without touching the clipboard. Apps that refuse it fall back to a
+   ⌘V paste with the previous clipboard restored afterwards.
+
+If the style pass fails, the raw transcript is inserted anyway. Losing the words is worse than
+losing the polish.
+
+## Build from source
+
+```sh
+make check          # self-checks, no Xcode project needed
+make run            # build and open a debug copy
+```
+
+Needs Xcode 26. Change the signing team in Detta › Signing & Capabilities to your own, or it
+will not build. The Groq key lives in the keychain, never in UserDefaults.
+
+## Per-app styles
+
+Settings › Prompts edits the rules. They resolve in this order:
+
+1. longest matching **URL fragment** (`mail.google.com` beats `google.com`),
+2. **bundle identifier** (`com.tinyspeck.slackmacgap`),
+3. the default prompt (grammar, punctuation, filler removal, nothing else).
+
+Rules are stored as JSON at
+`~/Library/Application Support/Detta/style-rules.json` and can be edited by hand.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
