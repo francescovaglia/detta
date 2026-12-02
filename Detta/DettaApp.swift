@@ -68,8 +68,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         indicator = RecordingIndicator(dictation: dictation)
         dictation.startListeningForHotkey()
 
-        // With no API key the app can do nothing, and a single menu bar glyph is easy to miss.
-        if !dictation.hasAPIKey { showSettings(nil) }
+        // On the very first launch a single menu bar glyph is easy to miss, and the settings
+        // hold the permissions and the optional keys. Only once: without a key Detta still
+        // dictates, so opening them on every launch would be nagging.
+        if !UserDefaults.standard.bool(forKey: "didOpenSettingsOnce") {
+            UserDefaults.standard.set(true, forKey: "didOpenSettingsOnce")
+            showSettings(nil)
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

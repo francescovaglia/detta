@@ -116,6 +116,20 @@ final class DictationController: ObservableObject {
     private var trustTimer: Timer?
 
     var hasAPIKey: Bool { Keychain.groqAPIKey?.isEmpty == false }
+
+    /// Without a Groq key Detta still dictates: this Mac transcribes (unless ElevenLabs or
+    /// Parakeet is set up) and the words go in as heard, with no rewrite. Only Scribe, whose
+    /// whole job is the model's answer, needs the key. So someone trying the app can start
+    /// before signing up anywhere.
+    private var isKeyless: Bool { !hasAPIKey }
+
+    /// The language the on-device analyzer listens in. It cannot detect, so "detect
+    /// automatically" falls back to the Mac's own language for it.
+    private var localLanguage: String {
+        if !language.isEmpty { return language }
+        let system = Locale.preferredLanguages.first.flatMap { Locale(identifier: $0).language.languageCode?.identifier }
+        return SpokenLanguage.supported.contains { $0.code == system } ? (system ?? "en") : "en"
+    }
     var isHotkeyActive: Bool { hotkey.isTrusted }
 
     func startListeningForHotkey() {
@@ -150,7 +164,7 @@ final class DictationController: ObservableObject {
         // Fetch the analyzer's format and pull down the language model, both once, in the
         // background. Doing either on the first dictation would show up as a stall.
         Task { [weak self] in
-            guard let code = self?.language, let locale = await LocalTranscriber.locale(for: code) else { return }
+            guard let code = self?.localLanguage, let locale = await LocalTranscriber.locale(for: code) else { return }
             await LocalTranscriber.prepare(for: locale)
             self?.localFormat = await LocalTranscriber.inputFormat(for: locale)
         }
@@ -194,8 +208,8 @@ final class DictationController: ObservableObject {
 
     private func beginRecording(_ mode: PushToTalk.Mode = .dictate, latched: Bool = false) {
         guard phase != .recording else { return }
-        guard hasAPIKey else {
-            phase = .failed(GroqClient.Failure.missingAPIKey.localizedDescription)
+        if isKeyless, mode == .command {
+            phase = .failed("Scribe needs a Groq key. Add one in Detta › Settings.")
             return
         }
 
@@ -310,7 +324,12 @@ final class DictationController: ObservableObject {
     }
 
     private var usesLocalTranscriber: Bool {
-        mode != .raw && TranscriptionEngine.current == .onDevice
+        if isKeyless {
+            // Nothing in the cloud to fall back on, so this Mac transcribes whenever the user
+            // has not set up ElevenLabs or Parakeet, verbatim included.
+            return !usesLiveScribe && TranscriptionEngine.current != .parakeet
+        }
+        return mode != .raw && TranscriptionEngine.current == .onDevice
     }
 
     private func startLocalTranscription() {
@@ -320,7 +339,7 @@ final class DictationController: ObservableObject {
         localStatus = "starting"
         let began = Date()
         localStart = Task { [weak self] in
-            guard let self, let locale = await LocalTranscriber.locale(for: self.language) else {
+            guard let self, let locale = await LocalTranscriber.locale(for: self.localLanguage) else {
                 self?.localStatus = "no model for this language"
                 return
             }
@@ -402,8 +421,9 @@ final class DictationController: ObservableObject {
         let audioFile = AudioArchive.save(wav, at: startedAt)
         lastAudio = audioFile
         do {
-            var client = try GroqClient(apiKey: Keychain.groqAPIKey ?? "")
-            client.onRateLimit = { [weak self] limit in
+            // Nil without a key: then nothing here may call Groq, and the words go in as heard.
+            var client = try? GroqClient(apiKey: Keychain.groqAPIKey ?? "")
+            client?.onRateLimit = { [weak self] limit in
                 Task { @MainActor in self?.quota[limit.model] = limit }
             }
             // Already done locally while the user spoke, in which case the upload is skipped
@@ -414,8 +434,11 @@ final class DictationController: ObservableObject {
                 heard = alreadyHeard
             } else if mode != .raw, TranscriptionEngine.current == .parakeet, let text = await parakeet(wav) {
                 heard = (text, ParakeetTranscriber.modelName)
-            } else {
+            } else if let client {
                 heard = try await client.transcribe(wav: wav, language: language, vocabulary: vocabulary)
+            } else {
+                // On-device transcription gave nothing and there is no key to fall back on.
+                throw GroqClient.Failure.missingAPIKey
             }
             // One pinned language is right for most utterances and wrong for the odd one in
             // another language, which the transcriber bends towards the pinned one. When the
@@ -424,7 +447,7 @@ final class DictationController: ObservableObject {
             let firstReading = heard
             let stray = language.flatMap { FocusContext.strayLanguage(in: heard.text, pinned: $0) }
             var retry: String?
-            if let other = stray, SpokenLanguage.supported.contains(where: { $0.code == other }),
+            if let client, let other = stray, SpokenLanguage.supported.contains(where: { $0.code == other }),
                let again = try? await client.transcribe(wav: wav, language: other, vocabulary: vocabulary) {
                 retry = again.text
                 if let name = Locale(identifier: "en_US").localizedString(forLanguageCode: other),
@@ -451,9 +474,9 @@ final class DictationController: ObservableObject {
             // to stay a failure.
             var styled = transcript
             var styleModel: String?
-            let skipsRewrite = mode == .raw
+            let skipsRewrite = mode == .raw || client == nil
                 || (mode == .dictate && rule == "default" && !StyleRules.rewritesWithoutRule)
-            if !skipsRewrite {
+            if !skipsRewrite, let client {
                 do {
                     let written = mode == .command
                         ? try await client.execute(instruction: transcript, context: context, vocabulary: terms)

@@ -16,20 +16,12 @@ testo compare dove c'è il cursore, in qualunque app. Capisce l'italiano e le al
 3. **⌃Spazio di solito cambia la lingua della tastiera.** Se succede, spegnilo in Impostazioni di
    Sistema › Tastiera › Abbreviazioni da tastiera › Sorgenti di input.
 
-## Le chiavi (gratis)
+## Le chiavi (facoltative, gratis)
 
-Detta manda l'audio a un servizio di trascrizione, e servono le tue chiavi. Si incollano in
-Detta › Settings › General e restano nel Portachiavi del Mac.
+Detta funziona anche senza chiavi: il Mac trascrive da solo e il testo entra così come l'hai detto. Le chiavi aggiungono la sistemazione del testo (punteggiatura, intercalari, lo stile di ogni app), Scribe e una trascrizione più precisa. Si incollano in Detta › Settings › General e restano nel Portachiavi del Mac.
 
-- **Groq** (obbligatoria): crea un account su [console.groq.com](https://console.groq.com/keys)
-  e una chiave (comincia con `gsk_`). Il piano gratuito basta per l'uso normale.
-- **ElevenLabs** (facoltativa, consigliata): più precisa e più veloce, perché trascrive mentre
-  parli. Account gratuito su [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys), poi una
-  chiave limitata al solo **Speech to Text** (comincia con `sk_`). Poi in Settings › General ›
-  Transcribe scegli **ElevenLabs Scribe, live**. Se ElevenLabs non risponde, Detta usa Groq da sola.
-
-Senza ElevenLabs, Transcribe parte sul riconoscimento di Apple, sul Mac stesso: niente costi, ma
-sbaglia di più. Groq resta il ripiego e fa la riscrittura dove serve.
+- **Groq** (consigliata): crea un account su [console.groq.com](https://console.groq.com), poi in [API Keys](https://console.groq.com/keys) clicca **Create API Key** e copia subito la chiave (comincia con `gsk_`, Groq la mostra una volta sola). Incollala in **Groq API Key**. Il piano gratuito basta per l'uso normale.
+- **ElevenLabs** (facoltativa): trascrive mentre parli, quindi il testo arriva quasi subito e con la punteggiatura migliore. Account su [elevenlabs.io](https://elevenlabs.io), poi in [API Keys](https://elevenlabs.io/app/settings/api-keys) crea una chiave limitata al solo **Speech to Text** (comincia con `sk_`) e incollala in **ElevenLabs API Key**. Poi in Settings › General › Transcribe scegli **ElevenLabs Scribe, live**, se no la chiave non viene usata. Costa circa 0,22 $ per ora di parlato. Se ElevenLabs non risponde, Detta usa Groq.
 
 ## I tasti
 
@@ -37,7 +29,7 @@ Le scorciatoie stanno in Detta › Settings › General › Shortcuts: di serie 
 
 - **tenuta premuta**: detta finché la tieni;
 - **un tocco**: la registrazione resta accesa fino alla pressione successiva;
-- **con ⌥**: Scribe, cioè dai un'istruzione invece di dettare («rispondi che arrivo alle otto») e Detta scrive il testo;
+- **con ⌥**: Scribe, cioè dai un'istruzione invece di dettare («rispondi che arrivo alle otto») e Detta scrive il testo (serve la chiave Groq);
 - **con ⌘**: il testo così come l'hai detto, senza ritocchi;
 - **esc**: butta via la registrazione.
 

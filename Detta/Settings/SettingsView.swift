@@ -180,7 +180,7 @@ private struct GeneralSettings: View {
             } header: {
                 Text("Groq")
             } footer: {
-                Text("Needed for the rewrite pass in any case, and for transcription unless this Mac is doing it.")
+                Text("Optional. Without it Detta still dictates: this Mac transcribes and the words go in as heard. With it you get the rewrite pass, Scribe, and Groq as the fallback transcriber.")
             }
 
             Section {

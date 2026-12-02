@@ -11,7 +11,7 @@ struct GroqClient {
         var errorDescription: String? {
             switch self {
             case .missingAPIKey:
-                return "No Groq API key. Add one in Detta › Settings."
+                return "Nothing was heard on this Mac, and there is no Groq key to try again with. Add one in Detta › Settings."
             case .http(let status, let body):
                 return "Groq returned \(status): \(body.prefix(200))"
             case .emptyResponse:

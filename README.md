@@ -18,19 +18,27 @@ Istruzioni in italiano: [LEGGIMI.md](LEGGIMI.md).
      for the shortcut and to type into other apps.
 
    Their state is shown in Detta › Settings › General.
-4. Add a Groq key in Settings › General, as described in [Keys](#keys) below. Without it
-   Detta shows an error instead of recording.
+4. That is all you need to start: with no keys at all, your Mac transcribes on its own and the
+   words go in as you said them. Add the free keys below when you want the cleanup pass, Scribe
+   and the more accurate transcription.
 
 Requires macOS 26 or later.
 
 ## Keys
 
-Both keys are pasted in **Detta › Settings › General** and stored in the macOS keychain, never
-in a file. They are your own accounts: Detta has no server of its own.
+Both keys are optional. They are pasted in **Detta › Settings › General** and stored in the
+macOS keychain, never in a file. They are your own accounts: Detta has no server of its own.
 
-### Groq (required, free)
+| | Transcription | Cleanup pass | Scribe (⌥) |
+| --- | --- | --- | --- |
+| No keys | Apple, on your Mac | no, words as heard | no |
+| Groq | Apple or Groq | yes | yes |
+| Groq + ElevenLabs | ElevenLabs, live | yes | yes |
 
-Groq transcribes the audio and runs the cleanup pass.
+### Groq (free, recommended)
+
+Groq runs the cleanup pass (punctuation, filler words, the style each app calls for) and Scribe,
+and transcribes whenever the Mac cannot.
 
 1. Sign up at [console.groq.com](https://console.groq.com).
 2. Open [API Keys](https://console.groq.com/keys) and click **Create API Key**. Give it any name.
@@ -59,7 +67,8 @@ All in Settings › General:
 
 - **Transcribe**: who turns speech into text.
   - *ElevenLabs Scribe, live*: fastest and most accurate, needs the ElevenLabs key.
-  - *Apple, on this Mac*: free, offline, a little less accurate.
+  - *Apple, on this Mac*: free, offline, a little less accurate. Used automatically when there
+    is no key.
   - *Groq Whisper*: uploads after you let go, the slower path.
   - *Parakeet, on this Mac*: fast and offline, downloads about 600 MB the first time.
 - **Spoken Language**: leave it on *Detect automatically* if you mix languages. Pinning one
