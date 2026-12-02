@@ -18,16 +18,56 @@ Istruzioni in italiano: [LEGGIMI.md](LEGGIMI.md).
      for the shortcut and to type into other apps.
 
    Their state is shown in Detta › Settings › General.
-4. Add your keys in Settings › General (they stay in the macOS keychain):
-   - **Groq**, required and free: create one at [console.groq.com/keys](https://console.groq.com/keys)
-     (starts with `gsk_`). The free tier is plenty for everyday use.
-   - **ElevenLabs**, optional and recommended: faster and more accurate, because it transcribes
-     while you speak. Free account at [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys),
-     then a key limited to **Speech to Text** (starts with `sk_`), and pick **ElevenLabs Scribe,
-     live** under Settings › General › Transcribe. If ElevenLabs fails, Detta falls back to Groq
-     on its own.
+4. Add a Groq key in Settings › General, as described in [Keys](#keys) below. Without it
+   Detta shows an error instead of recording.
 
 Requires macOS 26 or later.
+
+## Keys
+
+Both keys are pasted in **Detta › Settings › General** and stored in the macOS keychain, never
+in a file. They are your own accounts: Detta has no server of its own.
+
+### Groq (required, free)
+
+Groq transcribes the audio and runs the cleanup pass.
+
+1. Sign up at [console.groq.com](https://console.groq.com).
+2. Open [API Keys](https://console.groq.com/keys) and click **Create API Key**. Give it any name.
+3. Copy the key right away: it starts with `gsk_` and Groq shows it only once.
+4. Paste it into **Groq API Key** in Detta's settings.
+
+The free tier is enough for everyday dictation. If you hit its limits, Detta shows the error in
+the menu bar menu.
+
+### ElevenLabs (optional, recommended)
+
+ElevenLabs Scribe transcribes while you are still speaking, so the text appears almost as soon as
+you let go, with better punctuation. Groq stays as the fallback and still does the cleanup.
+
+1. Sign up at [elevenlabs.io](https://elevenlabs.io). Scribe is billed at about $0.22 per hour
+   of speech; check their pricing page for what the free plan covers.
+2. Open [API Keys](https://elevenlabs.io/app/settings/api-keys) and create a key.
+3. Restrict it to **Speech to Text** only. That is all Detta uses, and a narrow key is safer if
+   it ever leaks.
+4. Copy it (it starts with `sk_`) and paste it into **ElevenLabs API Key** in Detta's settings.
+5. Set **Transcribe** to **ElevenLabs Scribe, live**. Without this step the key is not used.
+
+## Settings worth knowing
+
+All in Settings › General:
+
+- **Transcribe**: who turns speech into text.
+  - *ElevenLabs Scribe, live*: fastest and most accurate, needs the ElevenLabs key.
+  - *Apple, on this Mac*: free, offline, a little less accurate.
+  - *Groq Whisper*: uploads after you let go, the slower path.
+  - *Parakeet, on this Mac*: fast and offline, downloads about 600 MB the first time.
+- **Spoken Language**: leave it on *Detect automatically* if you mix languages. Pinning one
+  bends speech in another language towards it.
+- **Rewrite in apps without their own rule**: off types the transcript as heard, which is
+  faster; on tidies punctuation and filler words everywhere. Apps with a rule (Mail, Slack,
+  the terminal) are always tidied, and the rules are in Settings › Prompts.
+- **Microphone**: pick the input if the default one is not the one you speak into.
 
 ## Shortcuts
 
